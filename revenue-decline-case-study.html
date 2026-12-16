@@ -1,0 +1,1863 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Revenue Decline Root Cause Analysis | Rukayyat Adelekan</title>
+
+    <meta name="description"
+          content="A SQL-driven revenue decline investigation using AdventureWorksDW by Rukayyat Adelekan.">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f8fafc;
+            color: #334155;
+            line-height: 1.8;
+        }
+
+        header {
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            padding: 55px 24px;
+        }
+
+        header h1 {
+            font-size: clamp(30px, 5vw, 46px);
+            line-height: 1.3;
+        }
+
+        header p {
+            max-width: 850px;
+            margin: auto;
+            color: #cbd5e1;
+        }
+
+        .eyebrow {
+            color: #93c5fd;
+            font-size: 13px;
+            letter-spacing: 3px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+            padding: 40px 24px;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            margin: 25px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+
+        h2 {
+            color: #0f172a;
+            font-size: 28px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 12px;
+            margin-top: 0;
+        }
+
+        h3 {
+            color: #1e3a8a;
+            font-size: 21px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .tag {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 25px 15px;
+            border: 1px solid #e2e8f0;
+            border-top: 4px solid #2563eb;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .kpi-card strong {
+            display: block;
+            font-size: 32px;
+            color: #1e3a8a;
+        }
+
+        .kpi-card span {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .negative {
+            color: #b91c1c !important;
+        }
+
+        .positive {
+            color: #15803d !important;
+        }
+
+        .insight {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 18px 22px;
+            margin: 25px 0;
+            border-radius: 4px;
+        }
+
+        .warning {
+            background: #fff7ed;
+            border-left: 4px solid #ea580c;
+            padding: 18px 22px;
+            margin: 25px 0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #0f172a;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        .chart {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-weight: bold;
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+
+        .bar-track {
+            background: #e2e8f0;
+            height: 38px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            border-radius: 5px;
+        }
+
+        .blue {
+            background: #2563eb;
+        }
+
+        .light-blue {
+            background: #60a5fa;
+        }
+
+        .red {
+            background: #dc2626;
+        }
+
+        .green {
+            background: #16a34a;
+        }
+
+        .stacked-bar {
+            display: flex;
+            height: 55px;
+            overflow: hidden;
+            border-radius: 7px;
+            margin: 25px 0;
+        }
+
+        .stacked-bar div {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-size: 14px;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            margin-right: 5px;
+        }
+
+        .caption {
+            font-size: 13px;
+            color: #64748b;
+            text-align: center;
+        }
+
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .button {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 10px 5px;
+        }
+
+        .button:hover {
+            background: #1d4ed8;
+        }
+
+        .back-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        footer {
+            background: #0f172a;
+            color: #cbd5e1;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        @media (max-width: 600px) {
+
+            .container {
+                padding: 25px 15px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .chart {
+                padding: 15px;
+            }
+
+            h2 {
+                font-size: 23px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+
+    <div class="eyebrow">
+        SQL BUSINESS ANALYTICS CASE STUDY
+    </div>
+
+    <h1>Revenue Decline Root Cause Analysis</h1>
+
+    <p>
+        A structured SQL investigation into declining
+        quarterly revenue, identifying commercial drivers,
+        quantifying product-level contributions and assessing
+        the reliability of underlying business data.
+    </p>
+
+    <div class="tags">
+
+        <span class="tag">T-SQL</span>
+        <span class="tag">SQL Server</span>
+        <span class="tag">AdventureWorksDW</span>
+        <span class="tag">Root Cause Analysis</span>
+        <span class="tag">Revenue Attribution</span>
+        <span class="tag">Data Quality</span>
+
+    </div>
+
+</header>
+
+<main class="container">
+
+    <a href="index.html#projects" class="back-link">
+        &larr; Back to Portfolio
+    </a>
+
+    <!-- PROJECT OVERVIEW -->
+
+    <section class="section">
+
+        <h2>01. Project Overview</h2>
+
+        <p>
+            Revenue decline is a business symptom rather
+            than a complete explanation of business performance.
+            Understanding its drivers requires a structured
+            investigation into sales activity, pricing,
+            customer purchasing patterns and product performance.
+        </p>
+
+        <p>
+            In this portfolio project, I used Microsoft
+            SQL Server and the AdventureWorks Data Warehouse
+            to investigate a significant decline in recorded
+            internet sales revenue.
+        </p>
+
+        <p>
+            The investigation progressed from quarterly
+            performance monitoring to revenue decomposition,
+            product-level attribution, sales history analysis
+            and product master data validation.
+        </p>
+
+        <div class="insight">
+
+            <strong>Central Business Question</strong>
+
+            <p>
+                Why did quarterly revenue decline by 32.50%
+                despite an increase in the number of orders?
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- EXECUTIVE SUMMARY -->
+
+    <section class="section">
+
+        <h2>02. Executive Summary</h2>
+
+        <div class="kpi-grid">
+
+            <div class="kpi-card">
+                <strong class="negative">-32.50%</strong>
+                <span>Quarterly Revenue Change</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong>$662K</strong>
+                <span>Net Revenue Loss</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong class="positive">+11.21%</strong>
+                <span>Order Volume Change</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong class="negative">-39.30%</strong>
+                <span>Average Order Value Change</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong>83.49%</strong>
+                <span>Road Bikes Contribution to Decline</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong>33%</strong>
+                <span>Product Records with Invalid Date Sequences</span>
+            </div>
+
+        </div>
+
+        <div class="insight">
+
+            <strong>Executive Conclusion</strong>
+
+            <p>
+                The decline was associated primarily with
+                a shift from premium bike models towards
+                lower-priced alternatives. Increased order
+                activity was insufficient to compensate
+                for the reduction in revenue per order.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- BUSINESS PROBLEM -->
+
+    <section class="section">
+
+        <h2>03. Business Problem &amp; Objectives</h2>
+
+        <p>
+            The simulated business scenario involved a
+            management request to investigate declining
+            quarterly revenue and identify appropriate
+            business responses.
+        </p>
+
+        <h3>Analytical Objectives</h3>
+
+        <ul>
+
+            <li>Establish whether the decline was genuine.</li>
+
+            <li>Determine whether reporting periods were comparable.</li>
+
+            <li>Separate order volume effects from order value effects.</li>
+
+            <li>Quantify revenue losses by product category and model.</li>
+
+            <li>Investigate pricing, discounts and product mix.</li>
+
+            <li>Assess the reliability of product lifecycle information.</li>
+
+            <li>Develop evidence-based business recommendations.</li>
+
+        </ul>
+
+    </section>
+
+    <!-- DATASET -->
+
+    <section class="section">
+
+        <h2>04. Dataset &amp; Technical Environment</h2>
+
+        <p>
+            The investigation used recorded internet sales
+            from AdventureWorksDW and related product
+            dimension tables.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Table</th>
+                        <th>Analytical Purpose</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>FactInternetSales</td>
+                        <td>
+                            Revenue, transactions, order quantities,
+                            selling prices and discounts.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>DimProduct</td>
+                        <td>
+                            Product names, models, attributes
+                            and lifecycle dates.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>DimProductSubcategory</td>
+                        <td>
+                            Product subcategory classification.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>DimProductCategory</td>
+                        <td>
+                            High-level product classification.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <h3>Tools Used</h3>
+
+        <p>
+            Microsoft SQL Server, SQL Server Management Studio,
+            T-SQL, AdventureWorksDW and GitHub.
+        </p>
+
+    </section>
+
+    <!-- METHODOLOGY -->
+
+    <section class="section">
+
+        <h2>05. Analytical Methodology</h2>
+
+        <ol>
+
+            <li>
+                Analyse quarterly revenue and identify
+                significant performance changes.
+            </li>
+
+            <li>
+                Validate the completeness of reporting periods.
+            </li>
+
+            <li>
+                Investigate revenue, order volume,
+                average order value and selling prices.
+            </li>
+
+            <li>
+                Measure revenue concentration by category.
+            </li>
+
+            <li>
+                Attribute revenue changes to subcategories.
+            </li>
+
+            <li>
+                Investigate individual product models.
+            </li>
+
+            <li>
+                Test pricing and discount explanations.
+            </li>
+
+            <li>
+                Examine historical product sales activity.
+            </li>
+
+            <li>
+                Assess product master data quality.
+            </li>
+
+            <li>
+                Reconcile results and formulate recommendations.
+            </li>
+
+        </ol>
+
+    </section>
+
+    <!-- DATA VALIDATION -->
+
+    <section class="section">
+
+        <h2>06. Reporting Period Validation</h2>
+
+        <p>
+            Before interpreting quarterly revenue changes,
+            I investigated whether the reporting periods
+            contained comparable sales coverage.
+        </p>
+
+        <p>
+            The latest quarter, Q1 2014, contained recorded
+            sales dates covering only January 1 to January 28.
+            Comparing this period directly with a complete
+            quarter would produce a misleading result.
+        </p>
+
+        <div class="warning">
+
+            <strong>Data Validation Finding</strong>
+
+            <p>
+                Q1 2014 was excluded from direct full-quarter
+                comparisons. The investigation instead focused
+                on the significant decline between Q4 2011
+                and Q1 2012.
+            </p>
+
+        </div>
+
+        <h3>Business Value</h3>
+
+        <p>
+            Reporting-period validation helps prevent
+            incomplete data from being incorrectly interpreted
+            as deteriorating business performance.
+        </p>
+
+    </section>
+
+    <!-- REVENUE ANALYSIS -->
+
+    <section class="section">
+
+        <h2>07. Quarterly Revenue Performance</h2>
+
+        <p>
+            Revenue decreased from approximately $2.04 million
+            in Q4 2011 to $1.38 million in Q1 2012.
+        </p>
+
+        <div class="chart">
+
+            <h3>Quarterly Revenue Comparison</h3>
+
+            <div class="bar-label">
+                <span>Q4 2011</span>
+                <span>$2.04M</span>
+            </div>
+
+            <div class="bar-track">
+                <div class="bar blue" style="width:100%;"></div>
+            </div>
+
+            <div class="bar-label">
+                <span>Q1 2012</span>
+                <span>$1.38M</span>
+            </div>
+
+            <div class="bar-track">
+                <div class="bar light-blue" style="width:67.5%;"></div>
+            </div>
+
+            <p class="caption">
+                Revenue declined by 32.50%,
+                equivalent to approximately $662,344.
+            </p>
+
+        </div>
+
+        <div class="insight">
+
+            <strong>Next Analytical Question</strong>
+
+            <p>
+                Was the decline caused by fewer transactions
+                or lower revenue generated from each transaction?
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- REVENUE DRIVERS -->
+
+    <section class="section">
+
+        <h2>08. Revenue Driver Analysis</h2>
+
+        <p>
+            Revenue was decomposed into order volume and
+            average order value to understand the relationship
+            between sales activity and financial performance.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Quarterly Change</th>
+                        <th>Direction</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Total Revenue</td>
+                        <td class="negative">-32.50%</td>
+                        <td>Declined</td>
+                    </tr>
+
+                    <tr>
+                        <td>Order Volume</td>
+                        <td class="positive">+11.21%</td>
+                        <td>Increased</td>
+                    </tr>
+
+                    <tr>
+                        <td>Average Order Value</td>
+                        <td class="negative">-39.30%</td>
+                        <td>Declined</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="chart">
+
+            <h3>Revenue Driver Changes</h3>
+
+            <div class="bar-label">
+                <span>Revenue</span>
+                <span class="negative">-32.50%</span>
+            </div>
+
+            <div class="bar-track">
+                <div class="bar red" style="width:81.25%;"></div>
+            </div>
+
+            <div class="bar-label">
+                <span>Order Volume</span>
+                <span class="positive">+11.21%</span>
+            </div>
+
+            <div class="bar-track">
+                <div class="bar green" style="width:28.025%;"></div>
+            </div>
+
+            <div class="bar-label">
+                <span>Average Order Value</span>
+                <span class="negative">-39.30%</span>
+            </div>
+
+            <div class="bar-track">
+                <div class="bar red" style="width:98.25%;"></div>
+            </div>
+
+            <p class="caption">
+                Bar lengths represent absolute percentage
+                changes on a common 0–40% scale.
+                Colours and signs indicate direction.
+            </p>
+
+        </div>
+
+        <div class="insight">
+
+            <strong>Key Finding</strong>
+
+            <p>
+                Lower order volume was ruled out as the
+                direct explanation for declining revenue.
+                The business processed more orders but
+                generated substantially less revenue per order.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- CATEGORY CONCENTRATION -->
+
+    <section class="section">
+
+        <h2>09. Product Category Concentration</h2>
+
+        <div class="kpi-grid">
+
+            <div class="kpi-card">
+                <strong>100%</strong>
+                <span>
+                    Recorded Revenue from Bikes
+                </span>
+            </div>
+
+        </div>
+
+        <p>
+            During the two quarters under investigation,
+            Bikes accounted for all recorded internet sales
+            revenue.
+        </p>
+
+        <p>
+            This concentration made overall revenue
+            particularly sensitive to changes in the bike
+            product portfolio.
+        </p>
+
+        <div class="insight">
+
+            <strong>Business Implication</strong>
+
+            <p>
+                Heavy revenue concentration within one
+                category increases exposure to changes
+                in product availability, pricing and
+                assortment decisions.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- SUBCATEGORY ATTRIBUTION -->
+
+    <section class="section">
+
+        <h2>10. Revenue Decline Attribution</h2>
+
+        <p>
+            The investigation was extended to product
+            subcategories to quantify their individual
+            contributions to the total revenue decline.
+        </p>
+
+        <div class="chart">
+
+            <h3>Contribution to Net Revenue Loss</h3>
+
+            <div class="stacked-bar">
+
+                <div style="width:83.49%; background:#2563eb;">
+                    83.49%
+                </div>
+
+                <div style="width:16.51%; background:#475569;">
+                    16.51%
+                </div>
+
+            </div>
+
+            <div class="legend">
+
+                <span>
+                    <span class="legend-dot blue"></span>
+                    Road Bikes
+                </span>
+
+                <span>
+                    <span class="legend-dot"
+                          style="background:#475569;"></span>
+                    Mountain Bikes
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Subcategory</th>
+                        <th>Revenue Loss</th>
+                        <th>Contribution</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Road Bikes</td>
+                        <td>$553,004</td>
+                        <td>83.49%</td>
+                    </tr>
+
+                    <tr>
+                        <td>Mountain Bikes</td>
+                        <td>$109,340</td>
+                        <td>16.51%</td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>Total</strong></td>
+                        <td><strong>$662,344</strong></td>
+                        <td><strong>100%</strong></td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="insight">
+
+            <strong>Investigation Priority</strong>
+
+            <p>
+                Road Bikes represented the largest source
+                of revenue deterioration and were prioritised
+                for deeper product-level analysis.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- PRODUCT MODEL ANALYSIS -->
+
+    <section class="section">
+
+        <h2>11. Product Model Revenue Attribution</h2>
+
+        <p>
+            Product model analysis identified substantial
+            revenue losses associated with two premium
+            bike models: Road-150 and Mountain-100.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Product Model</th>
+                        <th>Revenue Change</th>
+                        <th>Contribution to Net Decline</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Road-150</td>
+                        <td class="negative">-$1,499,295.13</td>
+                        <td>226.36%</td>
+                    </tr>
+
+                    <tr>
+                        <td>Mountain-100</td>
+                        <td class="negative">-$436,798.71</td>
+                        <td>65.95%</td>
+                    </tr>
+
+                    <tr>
+                        <td>Road-250</td>
+                        <td class="positive">+$861,280.88</td>
+                        <td>-130.04%</td>
+                    </tr>
+
+                    <tr>
+                        <td>Mountain-200</td>
+                        <td class="positive">+$327,458.40</td>
+                        <td>-49.44%</td>
+                    </tr>
+
+                    <tr>
+                        <td>Road-550-W</td>
+                        <td class="positive">+$58,025.38</td>
+                        <td>-8.76%</td>
+                    </tr>
+
+                    <tr>
+                        <td>Road-650</td>
+                        <td class="positive">+$26,985.19</td>
+                        <td>-4.07%</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="caption">
+            Contributions above 100% reflect losses that
+            exceeded the net decline. Negative contributions
+            indicate revenue growth that offset losses.
+            Percentages are rounded.
+        </p>
+
+        <div class="kpi-grid">
+
+            <div class="kpi-card">
+                <strong class="negative">$1.94M</strong>
+                <span>Combined Premium Model Revenue Loss</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong class="positive">$1.27M</strong>
+                <span>Revenue Growth from Other Models</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong>65.79%</strong>
+                <span>Premium Model Loss Offset</span>
+            </div>
+
+        </div>
+
+        <div class="chart">
+
+            <h3>Revenue Loss and Offset</h3>
+
+            <div class="bar-label">
+                <span>Premium Model Loss</span>
+                <span>$1.94M</span>
+            </div>
+
+            <div class="bar-track">
+                <div class="bar red" style="width:100%;"></div>
+            </div>
+
+            <div class="bar-label">
+                <span>Growth from Other Models</span>
+                <span>$1.27M</span>
+            </div>
+
+            <div class="bar-track">
+                <div class="bar green" style="width:65.79%;"></div>
+            </div>
+
+            <div class="bar-label">
+                <span>Remaining Net Loss</span>
+                <span>$662K</span>
+            </div>
+
+            <div class="bar-track">
+                <div class="bar red" style="width:34.21%;"></div>
+            </div>
+
+        </div>
+
+        <div class="insight">
+
+            <strong>Key Finding</strong>
+
+            <p>
+                Growth from alternative models compensated
+                for approximately two-thirds of the premium
+                model revenue loss. However, the remaining
+                shortfall resulted in the overall quarterly
+                revenue decline.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- HYPOTHESIS TESTING -->
+
+    <section class="section">
+
+        <h2>12. Business Hypothesis Testing</h2>
+
+        <p>
+            Several potential explanations were investigated
+            before establishing the primary commercial driver.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Hypothesis</th>
+                        <th>Evidence</th>
+                        <th>Assessment</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Lower order volume</td>
+                        <td>Orders increased by 11.21%.</td>
+                        <td>Not supported</td>
+                    </tr>
+
+                    <tr>
+                        <td>Lower average order value</td>
+                        <td>Average order value fell by 39.30%.</td>
+                        <td>Supported revenue driver</td>
+                    </tr>
+
+                    <tr>
+                        <td>Increased discounting</td>
+                        <td>
+                            No discounts were recorded in
+                            the investigated product records.
+                        </td>
+                        <td>Not supported</td>
+                    </tr>
+
+                    <tr>
+                        <td>Widespread product price reductions</td>
+                        <td>
+                            Lower average selling prices were
+                            primarily associated with changes
+                            in models sold.
+                        </td>
+                        <td>Not the primary explanation</td>
+                    </tr>
+
+                    <tr>
+                        <td>Product mix shift</td>
+                        <td>
+                            Premium model sales disappeared
+                            while lower-priced models gained revenue.
+                        </td>
+                        <td>Supported</td>
+                    </tr>
+
+                    <tr>
+                        <td>Product discontinuation</td>
+                        <td>
+                            Sales history suggests a possible
+                            transition, but lifecycle data
+                            is unreliable.
+                        </td>
+                        <td>Unconfirmed</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- PRODUCT LIFECYCLE -->
+
+    <section class="section">
+
+        <h2>13. Product Sales History Investigation</h2>
+
+        <p>
+            Historical sales activity was examined to
+            determine whether the affected models experienced
+            a gradual decline or an abrupt change in
+            recorded sales.
+        </p>
+
+        <h3>December 28, 2011</h3>
+
+        <p>
+            Road-150 and Mountain-100 recorded their final
+            internet sales in the observed dataset, despite
+            strong sales volumes during Q4 2011.
+        </p>
+
+        <h3>December 29, 2011</h3>
+
+        <p>
+            Lower-priced models began recording internet sales.
+        </p>
+
+        <h3>Q1 2012</h3>
+
+        <p>
+            Revenue growth from alternative models was
+            insufficient to replace the revenue previously
+            generated by the premium models.
+        </p>
+
+        <div class="warning">
+
+            <strong>Observed Evidence vs. Business Hypothesis</strong>
+
+            <p>
+                The timing suggests a possible coordinated
+                product portfolio transition. However,
+                the absence of recorded internet sales
+                does not prove that the products were
+                discontinued, unavailable or withdrawn
+                from every sales channel.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- DATA QUALITY -->
+
+    <section class="section">
+
+        <h2>14. Product Master Data Quality Assessment</h2>
+
+        <p>
+            To investigate the reliability of product
+            lifecycle information, I assessed the relationship
+            between product StartDate and EndDate values.
+        </p>
+
+        <div class="kpi-grid">
+
+            <div class="kpi-card">
+                <strong>606</strong>
+                <span>Total Product Records</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong>200</strong>
+                <span>Records with Populated EndDate</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong>406</strong>
+                <span>Records without EndDate</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong class="negative">200</strong>
+                <span>Invalid Date Sequences</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong class="negative">33%</strong>
+                <span>All Product Records Affected</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong class="negative">100%</strong>
+                <span>Populated EndDate Records Affected</span>
+            </div>
+
+        </div>
+
+        <div class="chart">
+
+            <h3>Product Lifecycle Data Assessment</h3>
+
+            <div class="stacked-bar">
+
+                <div style="width:33%; background:#dc2626;">
+                    33%
+                </div>
+
+                <div style="width:67%; background:#64748b;">
+                    67%
+                </div>
+
+            </div>
+
+            <div class="legend">
+
+                <span>
+                    <span class="legend-dot red"></span>
+                    Invalid date sequence
+                </span>
+
+                <span>
+                    <span class="legend-dot"
+                          style="background:#64748b;"></span>
+                    No populated EndDate
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="insight">
+
+            <strong>Data Quality Finding</strong>
+
+            <p>
+                Every product record containing a populated
+                EndDate had an EndDate earlier than its
+                StartDate. This indicates a systematic
+                inconsistency requiring further investigation.
+            </p>
+
+        </div>
+
+        <p>
+            Missing EndDate values were assessed separately.
+            A missing EndDate does not necessarily indicate
+            an error because it may represent an open-ended
+            product record.
+        </p>
+
+        <h3>Business Impact</h3>
+
+        <p>
+            The invalid date sequences prevent the product
+            dimension from being used as reliable standalone
+            evidence of historical product lifecycle transitions.
+        </p>
+
+    </section>
+
+    <!-- SQL IMPLEMENTATION -->
+
+    <section class="section">
+
+        <h2>15. SQL Implementation</h2>
+
+        <p>
+            The investigation applied multiple T-SQL
+            techniques to transform transactional records
+            into business-level analytical findings.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>SQL Technique</th>
+                        <th>Analytical Application</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>CTEs</td>
+                        <td>
+                            Organise complex investigations
+                            into logical stages.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>INNER JOIN</td>
+                        <td>
+                            Connect sales transactions to
+                            product classifications.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>LAG()</td>
+                        <td>
+                            Compare quarterly performance
+                            with previous reporting periods.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>SUM() OVER()</td>
+                        <td>
+                            Calculate analytical totals
+                            and revenue contributions.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>PARTITION BY</td>
+                        <td>
+                            Define groups for window calculations.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Conditional Aggregation</td>
+                        <td>
+                            Compare revenue across selected
+                            periods and product groups.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>COUNT(DISTINCT)</td>
+                        <td>
+                            Calculate unique sales order counts.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>NULLIF()</td>
+                        <td>
+                            Protect ratio calculations
+                            against division by zero.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>DATEPART()</td>
+                        <td>
+                            Organise sales into quarterly
+                            reporting periods.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Date-range Filtering</td>
+                        <td>
+                            Isolate comparable reporting periods.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Data Validation</td>
+                        <td>
+                            Identify inconsistent product
+                            lifecycle records.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <h3>Illustrative SQL: Quarterly Revenue Analysis</h3>
+
+        <p>
+            The following simplified example illustrates
+            the quarterly comparison approach.
+            The complete project scripts are available
+            in the GitHub repository.
+        </p>
+
+<pre><code>WITH QuarterlyRevenue AS
+(
+    SELECT
+        YEAR(OrderDate) AS SalesYear,
+        DATEPART(QUARTER, OrderDate) AS SalesQuarter,
+        SUM(SalesAmount) AS Revenue
+    FROM FactInternetSales
+    WHERE OrderDate &gt;= '20110101'
+      AND OrderDate &lt; '20140101'
+    GROUP BY
+        YEAR(OrderDate),
+        DATEPART(QUARTER, OrderDate)
+),
+RevenueComparison AS
+(
+    SELECT *,
+        LAG(Revenue) OVER
+        (
+            ORDER BY SalesYear, SalesQuarter
+        ) AS PreviousRevenue
+    FROM QuarterlyRevenue
+)
+SELECT
+    SalesYear,
+    SalesQuarter,
+    Revenue,
+    PreviousRevenue,
+    Revenue - PreviousRevenue AS RevenueChange,
+    100.0 * (Revenue - PreviousRevenue)
+        / NULLIF(PreviousRevenue, 0)
+        AS RevenueChangePercentage
+FROM RevenueComparison
+ORDER BY SalesYear, SalesQuarter;</code></pre>
+
+        <h3>Illustrative SQL: Product Date Validation</h3>
+
+<pre><code>SELECT
+    COUNT(*) AS TotalProducts,
+    COUNT(EndDate) AS PopulatedEndDates,
+
+    SUM(CASE
+        WHEN EndDate IS NULL THEN 1
+        ELSE 0
+    END) AS MissingEndDates,
+
+    SUM(CASE
+        WHEN EndDate &lt; StartDate THEN 1
+        ELSE 0
+    END) AS InvalidDateSequences,
+
+    100.0 * SUM(CASE
+        WHEN EndDate &lt; StartDate THEN 1
+        ELSE 0
+    END) / NULLIF(COUNT(*), 0)
+        AS InvalidPercentage
+
+FROM DimProduct;</code></pre>
+
+        <p class="caption">
+            These are simplified explanatory SQL examples,
+            rather than verbatim reproductions of the
+            original project scripts.
+        </p>
+
+    </section>
+
+    <!-- ROOT CAUSE -->
+
+    <section class="section">
+
+        <h2>16. Root Cause Assessment</h2>
+
+        <div class="insight">
+
+            <strong>Primary Identified Commercial Driver</strong>
+
+            <p>
+                An unfavourable short-term change in the
+                product mix reduced the average revenue
+                generated per order.
+            </p>
+
+        </div>
+
+        <p>
+            The loss of recorded internet sales from
+            Road-150 and Mountain-100 removed approximately
+            $1.94 million in quarterly revenue.
+        </p>
+
+        <p>
+            Although alternative models generated approximately
+            $1.27 million in additional revenue, the growth
+            was insufficient to compensate for the premium
+            model losses.
+        </p>
+
+        <p>
+            The evidence therefore supports a product-mix
+            explanation for the revenue decline. The underlying
+            operational or strategic reason for the observed
+            model transition remains unconfirmed.
+        </p>
+
+    </section>
+
+    <!-- BUSINESS RECOMMENDATIONS -->
+
+    <section class="section">
+
+        <h2>17. Business Recommendations</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Stakeholder</th>
+                        <th>Recommended Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Product Management</td>
+                        <td>
+                            Investigate the commercial reasons
+                            behind the observed transition
+                            from premium to lower-priced models.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Procurement &amp; Supply Chain</td>
+                        <td>
+                            Review historical stock availability,
+                            supply constraints and product
+                            replenishment information.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Finance</td>
+                        <td>
+                            Assess whether the changing product
+                            mix improved profitability despite
+                            its negative revenue impact.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Data Governance</td>
+                        <td>
+                            Investigate invalid product lifecycle
+                            dates and introduce appropriate
+                            validation controls.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Business Intelligence</td>
+                        <td>
+                            Establish ongoing monitoring of
+                            average order value, average selling
+                            price, product mix and revenue
+                            concentration.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Reporting Teams</td>
+                        <td>
+                            Implement reporting-period
+                            completeness checks before
+                            quarterly comparisons.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- BUSINESS VALUE -->
+
+    <section class="section">
+
+        <h2>18. Business Value &amp; Analytical Impact</h2>
+
+        <ul>
+
+            <li>
+                Quantified a $662,344 net revenue decline
+                and identified its primary commercial driver.
+            </li>
+
+            <li>
+                Ruled out lower order volume as the direct
+                explanation for declining revenue.
+            </li>
+
+            <li>
+                Identified Road Bikes as responsible for
+                83.49% of the net revenue decline.
+            </li>
+
+            <li>
+                Quantified how growth from alternative
+                models offset 65.79% of premium model losses.
+            </li>
+
+            <li>
+                Identified systematic lifecycle date
+                inconsistencies affecting 200 product records.
+            </li>
+
+            <li>
+                Identified an incomplete reporting period
+                that could otherwise distort quarterly
+                performance comparisons.
+            </li>
+
+            <li>
+                Translated analytical findings into targeted
+                recommendations for multiple business functions.
+            </li>
+
+        </ul>
+
+        <p>
+            These outcomes demonstrate analytical findings
+            and potential decision-support value using a
+            sample dataset, rather than realised commercial
+            improvements for an actual organisation.
+        </p>
+
+    </section>
+
+    <!-- LIMITATIONS -->
+
+    <section class="section">
+
+        <h2>19. Analytical Limitations</h2>
+
+        <ul>
+
+            <li>
+                The investigation covers recorded internet
+                sales and does not establish performance
+                across all sales channels.
+            </li>
+
+            <li>
+                Missing recorded sales do not independently
+                establish product discontinuation.
+            </li>
+
+            <li>
+                Inventory availability and supplier constraints
+                were not established within the investigation.
+            </li>
+
+            <li>
+                Product master data inconsistencies limit
+                historical lifecycle validation.
+            </li>
+
+            <li>
+                The profitability implications of the product
+                mix transition require further analysis.
+            </li>
+
+            <li>
+                The latest incomplete quarter was excluded
+                from direct full-quarter comparisons.
+            </li>
+
+        </ul>
+
+    </section>
+
+    <!-- PERSONAL REFLECTION -->
+
+    <section class="section">
+
+        <h2>20. Project Reflection</h2>
+
+        <p>
+            This project demonstrates the importance of
+            approaching business analytics with curiosity,
+            structured investigation and evidence-based reasoning.
+        </p>
+
+        <p>
+            A decline in revenue does not automatically
+            mean a decline in customer activity. By examining
+            the components of revenue and progressively
+            investigating product performance, it becomes
+            possible to identify more meaningful explanations.
+        </p>
+
+        <p>
+            Equally important is recognising the difference
+            between what the data establishes and what
+            requires further business investigation.
+        </p>
+
+        <p>
+            SQL is not simply a tool for retrieving data.
+            It is a tool for asking better business questions,
+            testing assumptions and supporting informed decisions.
+        </p>
+
+    </section>
+
+    <!-- TECHNICAL SKILLS -->
+
+    <section class="section">
+
+        <h2>21. Skills Demonstrated</h2>
+
+        <div class="tags" style="justify-content:flex-start;">
+
+            <span class="tag">Advanced T-SQL</span>
+            <span class="tag">Root Cause Analysis</span>
+            <span class="tag">Revenue Analytics</span>
+            <span class="tag">Product Mix Analysis</span>
+            <span class="tag">Revenue Attribution</span>
+            <span class="tag">Hypothesis Testing</span>
+            <span class="tag">Window Functions</span>
+            <span class="tag">CTEs</span>
+            <span class="tag">Data Validation</span>
+            <span class="tag">Data Quality Assessment</span>
+            <span class="tag">Business Storytelling</span>
+            <span class="tag">Stakeholder Communication</span>
+
+        </div>
+
+    </section>
+
+    <!-- GITHUB -->
+
+    <section class="section" style="text-align:center;">
+
+        <h2>Explore the Complete SQL Investigation</h2>
+
+        <p>
+            The GitHub repository contains the original
+            business problem, SQL scripts, analytical
+            documentation and business recommendations.
+        </p>
+
+        <a
+            href="https://github.com/rukies01/Revenue-Decline-Root-Cause-Analysis-SQL"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="button">
+
+            View GitHub Repository
+
+        </a>
+
+        <a
+            href="https://github.com/rukies01/Revenue-Decline-Root-Cause-Analysis-SQL/blob/main/Insight.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="button">
+
+            Read Business Insights
+
+        </a>
+
+        <a href="index.html#projects" class="button">
+
+            Back to Portfolio
+
+        </a>
+
+    </section>
+
+</main>
+
+<footer>
+
+    <p>&copy; 2026 Rukayyat Adelekan</p>
+
+    <p>Business Intelligence &amp; Data Analyst</p>
+
+</footer>
+
+</body>
+
+</html>
