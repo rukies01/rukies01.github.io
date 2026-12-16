@@ -1,0 +1,1319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AdventureWorks Case Study | Rukayyat Adelekan</title>
+
+    <meta name="description" content="AdventureWorks Sales Performance and Customer Intelligence Power BI case study by Rukayyat Adelekan.">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f8fafc;
+            color: #334155;
+            line-height: 1.8;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+            padding: 40px 24px;
+        }
+
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 55px 24px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: clamp(30px, 5vw, 46px);
+            line-height: 1.3;
+            margin-bottom: 20px;
+        }
+
+        header p {
+            max-width: 850px;
+            margin: auto;
+            color: #cbd5e1;
+        }
+
+        .eyebrow {
+            color: #93c5fd;
+            font-size: 13px;
+            letter-spacing: 3px;
+            font-weight: bold;
+        }
+
+        h2 {
+            color: #0f172a;
+            font-size: 28px;
+            margin-top: 45px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+
+        h3 {
+            color: #1e3a8a;
+            font-size: 21px;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .section h2 {
+            margin-top: 0;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin: 30px 0;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 25px 15px;
+            border: 1px solid #e2e8f0;
+            border-top: 4px solid #2563eb;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .kpi-card strong {
+            display: block;
+            color: #1e3a8a;
+            font-size: 32px;
+        }
+
+        .kpi-card span {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .tag {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .dashboard-image {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            margin: 25px 0 10px;
+        }
+
+        .caption {
+            font-size: 13px;
+            color: #64748b;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .insight {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 18px 22px;
+            margin: 25px 0;
+            border-radius: 4px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #0f172a;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        .button {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 10px 5px;
+        }
+
+        .button:hover {
+            background: #1d4ed8;
+        }
+
+        .back-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        footer {
+            background: #0f172a;
+            color: #cbd5e1;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px 15px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            h2 {
+                font-size: 23px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="eyebrow">
+        BUSINESS INTELLIGENCE CASE STUDY
+    </div>
+
+    <h1>
+        AdventureWorks: Sales Performance &amp; Customer Intelligence
+    </h1>
+
+    <p>
+        An interactive Power BI reporting solution transforming
+        sales, customer, product and returns data into meaningful
+        business insights to support performance monitoring and
+        data-driven decision-making.
+    </p>
+
+    <div class="tags">
+        <span class="tag">Power BI</span>
+        <span class="tag">DAX</span>
+        <span class="tag">Power Query</span>
+        <span class="tag">ETL</span>
+        <span class="tag">Data Modelling</span>
+        <span class="tag">Customer Analytics</span>
+        <span class="tag">What-if Analysis</span>
+    </div>
+
+</header>
+
+<main class="container">
+
+    <a href="index.html#projects" class="back-link">
+        &larr; Back to Portfolio
+    </a>
+
+    <!-- PROJECT OVERVIEW -->
+
+    <section class="section">
+
+        <h2>01. Project Overview</h2>
+
+        <p>
+            AdventureWorks is a fictional international retail
+            business specialising in bicycles, accessories and
+            clothing.
+        </p>
+
+        <p>
+            This project uses historical business data covering
+            2020 to 2022 to analyse financial performance,
+            customer purchasing behaviour, product profitability,
+            geographical sales distribution and product returns.
+        </p>
+
+        <p>
+            The objective was to implement a centralised business
+            intelligence solution that consolidates multiple
+            data sources into an interactive reporting environment,
+            enabling business users to explore performance,
+            identify opportunities and investigate potential risks.
+        </p>
+
+        <p>
+            The solution consists of four interactive Power BI
+            report pages, supported by Power Query transformations,
+            a dimensional data model and DAX calculations.
+        </p>
+
+    </section>
+
+    <!-- KEY PERFORMANCE INDICATORS -->
+
+    <h2>02. Executive Performance Summary</h2>
+
+    <div class="kpi-grid">
+
+        <div class="kpi-card">
+            <strong>$24.9M</strong>
+            <span>Total Revenue</span>
+        </div>
+
+        <div class="kpi-card">
+            <strong>$10.5M</strong>
+            <span>Total Profit</span>
+        </div>
+
+        <div class="kpi-card">
+            <strong>25.2K</strong>
+            <span>Total Orders</span>
+        </div>
+
+        <div class="kpi-card">
+            <strong>17.4K</strong>
+            <span>Unique Customers</span>
+        </div>
+
+        <div class="kpi-card">
+            <strong>42.2%</strong>
+            <span>Estimated Profit Margin</span>
+        </div>
+
+        <div class="kpi-card">
+            <strong>2.2%</strong>
+            <span>Return Rate</span>
+        </div>
+
+        <div class="kpi-card">
+            <strong>$1,431</strong>
+            <span>Average Revenue per Customer</span>
+        </div>
+
+        <div class="kpi-card">
+            <strong>6</strong>
+            <span>International Markets</span>
+        </div>
+
+    </div>
+
+    <p class="caption">
+        Figures are derived from the AdventureWorks sample dataset.
+        Profit margin is estimated using rounded dashboard totals.
+    </p>
+
+    <!-- BUSINESS QUESTIONS -->
+
+    <section class="section">
+
+        <h2>03. Business Questions</h2>
+
+        <p>
+            The reporting solution was designed to address
+            the following business questions:
+        </p>
+
+        <ul>
+            <li>
+                How is the business performing in terms of
+                revenue, profit, orders and product returns?
+            </li>
+
+            <li>
+                Which product categories generate the highest
+                order volumes?
+            </li>
+
+            <li>
+                Which products are performing above or below
+                their analytical targets?
+            </li>
+
+            <li>
+                Which customer segments contribute the most
+                to business activity?
+            </li>
+
+            <li>
+                How does sales performance vary across
+                countries and territories?
+            </li>
+
+            <li>
+                Which product categories require further
+                investigation due to returns?
+            </li>
+
+            <li>
+                How could changes in product pricing affect
+                revenue and profitability under model assumptions?
+            </li>
+        </ul>
+
+    </section>
+
+    <!-- EXECUTIVE DASHBOARD -->
+
+    <section class="section">
+
+        <h2>04. Executive Dashboard</h2>
+
+        <p>
+            The executive overview provides a consolidated view
+            of business performance, combining financial KPIs,
+            historical revenue trends, monthly performance
+            comparisons, category-level orders and product returns.
+        </p>
+
+        <img
+            src="adventureworks-images/executive-overview.png"
+            alt="AdventureWorks Executive Sales Dashboard"
+            class="dashboard-image"
+            loading="lazy">
+
+        <p class="caption">
+            Figure 1: Executive sales and profitability overview.
+        </p>
+
+        <h3>Key Findings</h3>
+
+        <ul>
+            <li>
+                The business generated approximately $24.9M
+                in revenue and $10.5M in profit.
+            </li>
+
+            <li>
+                Estimated overall profit margin was 42.2%.
+            </li>
+
+            <li>
+                Monthly revenue increased by 3.31%,
+                reaching approximately $1.83M.
+            </li>
+
+            <li>
+                Monthly orders declined by 0.88%,
+                from 2,165 to 2,146.
+            </li>
+
+            <li>
+                Accessories recorded approximately 17,000
+                orders, followed by Bikes with 13,900 and
+                Clothing with 7,000.
+            </li>
+
+            <li>
+                Tires and Tubes emerged as the most ordered
+                product subcategory, while Shorts recorded
+                the highest returns among subcategories.
+            </li>
+        </ul>
+
+        <div class="insight">
+
+            <strong>Business Interpretation</strong>
+
+            <p>
+                Revenue increased despite a slight decline in
+                order volume. This suggests an improvement in
+                revenue per order during the comparison period.
+                Further investigation into pricing, product mix
+                and customer purchasing behaviour would help
+                explain the underlying drivers.
+            </p>
+
+        </div>
+
+        <p class="caption">
+            Category-level order counts may overlap because
+            a single order can contain multiple product categories.
+        </p>
+
+    </section>
+
+    <!-- CUSTOMER ANALYTICS -->
+
+    <section class="section">
+
+        <h2>05. Customer Intelligence</h2>
+
+        <p>
+            The customer analytics dashboard explores customer
+            value, purchasing behaviour, income groups,
+            occupational segments and individual customer
+            contributions.
+        </p>
+
+        <img
+            src="adventureworks-images/customer-insights.png"
+            alt="AdventureWorks Customer Intelligence Dashboard"
+            class="dashboard-image"
+            loading="lazy">
+
+        <p class="caption">
+            Figure 2: Customer segmentation and revenue analysis.
+        </p>
+
+        <h3>Key Findings</h3>
+
+        <ul>
+            <li>
+                Approximately 17,400 unique customers
+                were identified.
+            </li>
+
+            <li>
+                Average revenue per customer was $1,431.
+            </li>
+
+            <li>
+                The highest-revenue customer displayed
+                generated approximately $12,408 across six orders.
+            </li>
+
+            <li>
+                Customers in the average-income group
+                recorded the highest order volume among
+                the displayed income segments.
+            </li>
+        </ul>
+
+        <h3>Customer Orders by Income Group</h3>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Income Group</th>
+                        <th>Orders</th>
+                        <th>Approx. Share</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Average Income</td>
+                        <td>11.5K</td>
+                        <td>46.9%</td>
+                    </tr>
+
+                    <tr>
+                        <td>Low Income</td>
+                        <td>10.2K</td>
+                        <td>41.6%</td>
+                    </tr>
+
+                    <tr>
+                        <td>High Income</td>
+                        <td>2.8K</td>
+                        <td>11.4%</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="caption">
+            Shares are calculated using the three displayed
+            income groups and rounded order counts.
+        </p>
+
+        <div class="insight">
+
+            <strong>Business Opportunity</strong>
+
+            <p>
+                Customer segmentation can support targeted
+                marketing, loyalty programmes and personalised
+                offers. The average-income and low-income
+                segments represent substantial order activity
+                and warrant further analysis of profitability,
+                retention and purchasing frequency.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- PRODUCT PERFORMANCE -->
+
+    <section class="section">
+
+        <h2>06. Product Performance &amp; Target Analysis</h2>
+
+        <p>
+            The product dashboard enables detailed analysis
+            of individual product performance, including orders,
+            revenue, profit, returns, target variance and
+            pricing scenarios.
+        </p>
+
+        <img
+            src="adventureworks-images/product-performance.png"
+            alt="AdventureWorks Product Performance Dashboard"
+            class="dashboard-image"
+            loading="lazy">
+
+        <p class="caption">
+            Figure 3: Product-level performance and pricing analysis.
+        </p>
+
+        <h3>Product Example: AWC Logo Cap</h3>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Actual</th>
+                        <th>Target</th>
+                        <th>Variance</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Orders</td>
+                        <td>232</td>
+                        <td>221</td>
+                        <td>+5.0%</td>
+                    </tr>
+
+                    <tr>
+                        <td>Revenue</td>
+                        <td>4,040</td>
+                        <td>3,765</td>
+                        <td>+7.3%</td>
+                    </tr>
+
+                    <tr>
+                        <td>Profit</td>
+                        <td>1,373</td>
+                        <td>1,280</td>
+                        <td>+7.3%</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="caption">
+            Approximate values for the selected product and
+            reporting context. Currency formatting requires
+            consistency validation in the underlying report.
+        </p>
+
+        <div class="insight">
+
+            <strong>Business Interpretation</strong>
+
+            <p>
+                The selected product exceeded all three
+                displayed analytical targets. Revenue and
+                profit exceeded their targets by approximately
+                7.3%, compared with 5% for orders.
+                This provides a starting point for investigating
+                product demand, pricing and profitability.
+            </p>
+
+        </div>
+
+        <h3>What-if Pricing Analysis</h3>
+
+        <p>
+            A pricing adjustment parameter allows users to
+            simulate changes in product prices and observe
+            the corresponding effects on adjusted revenue
+            and adjusted profit.
+        </p>
+
+        <p>
+            This functionality demonstrates scenario-based
+            decision support. The simulation should not be
+            interpreted as a demand forecast because customer
+            responses to price changes are not established
+            by the model.
+        </p>
+
+    </section>
+
+    <!-- GEOGRAPHICAL ANALYTICS -->
+
+    <section class="section">
+
+        <h2>07. Geographical Sales Analysis</h2>
+
+        <p>
+            The geographical dashboard provides an interactive
+            view of business activity across six countries,
+            ten sales territories and three geographical groups.
+        </p>
+
+        <img
+            src="adventureworks-images/geographical-analysis.png"
+            alt="AdventureWorks Geographical Sales Dashboard"
+            class="dashboard-image"
+            loading="lazy">
+
+        <p class="caption">
+            Figure 4: International sales distribution.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Geographical Group</th>
+                        <th>Countries</th>
+                        <th>Territories</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>North America</td>
+                        <td>United States, Canada</td>
+                        <td>6</td>
+                    </tr>
+
+                    <tr>
+                        <td>Europe</td>
+                        <td>France, Germany, United Kingdom</td>
+                        <td>3</td>
+                    </tr>
+
+                    <tr>
+                        <td>Pacific</td>
+                        <td>Australia</td>
+                        <td>1</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="insight">
+
+            <strong>Business Opportunity</strong>
+
+            <p>
+                Geographical reporting enables regional
+                performance comparisons and supports
+                investigation of market demand, inventory
+                allocation and potential expansion opportunities.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- DATA PREPARATION -->
+
+    <section class="section">
+
+        <h2>08. Data Preparation &amp; ETL</h2>
+
+        <p>
+            Power Query was used to extract, consolidate,
+            clean and transform multiple CSV data sources
+            into structured analytical tables.
+        </p>
+
+        <div class="kpi-grid">
+
+            <div class="kpi-card">
+                <strong>13</strong>
+                <span>Queries Including Helper Queries</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong>47</strong>
+                <span>Visible Applied Steps</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong>8</strong>
+                <span>Core Data Tables</span>
+            </div>
+
+        </div>
+
+        <h3>Key Transformations</h3>
+
+        <ul>
+            <li>
+                Consolidated multiple historical sales files
+                using folder-based ingestion.
+            </li>
+
+            <li>
+                Filtered hidden files and invoked reusable
+                transformation functions.
+            </li>
+
+            <li>
+                Promoted column headers and standardised
+                data types.
+            </li>
+
+            <li>
+                Removed unnecessary columns and applied
+                customer data filtering and error removal.
+            </li>
+
+            <li>
+                Created a customer name field for
+                customer-level reporting.
+            </li>
+
+            <li>
+                Derived eight calendar attributes to support
+                weekly, monthly, quarterly and yearly analysis.
+            </li>
+
+            <li>
+                Applied product text extraction, column
+                renaming and value replacement.
+            </li>
+
+            <li>
+                Prepared product categories, subcategories
+                and territories for relational modelling.
+            </li>
+        </ul>
+
+        <div class="insight">
+
+            <strong>Technical Value</strong>
+
+            <p>
+                Folder-based ingestion and repeatable Power
+                Query transformations provide a foundation
+                for consistent data preparation and future
+                reporting refreshes, reducing the need to
+                manually consolidate individual source files.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- DATA MODELLING -->
+
+    <section class="section">
+
+        <h2>09. Data Modelling</h2>
+
+        <p>
+            The reporting solution uses a hybrid dimensional
+            model with two fact tables, six dimension tables
+            and a snowflaked product hierarchy.
+        </p>
+
+        <img
+            src="adventureworks-images/data-model.png"
+            alt="AdventureWorks Power BI Dimensional Data Model"
+            class="dashboard-image"
+            loading="lazy">
+
+        <p class="caption">
+            Figure 5: Dimensional model and table relationships.
+        </p>
+
+        <div class="kpi-grid">
+
+            <div class="kpi-card">
+                <strong>2</strong>
+                <span>Fact Tables</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong>6</strong>
+                <span>Dimension Tables</span>
+            </div>
+
+            <div class="kpi-card">
+                <strong>10</strong>
+                <span>Model Relationships</span>
+            </div>
+
+        </div>
+
+        <h3>Fact Tables</h3>
+
+        <ul>
+            <li>Sales Data</li>
+            <li>Returns Data</li>
+        </ul>
+
+        <h3>Dimension Tables</h3>
+
+        <ul>
+            <li>Calendar Lookup</li>
+            <li>Customer Lookup</li>
+            <li>Territory Lookup</li>
+            <li>Product Lookup</li>
+            <li>Product Subcategories Lookup</li>
+            <li>Product Categories Lookup</li>
+        </ul>
+
+        <h3>Modelling Features</h3>
+
+        <ul>
+            <li>One-to-many relationships.</li>
+
+            <li>Single-direction cross-filtering.</li>
+
+            <li>Nine active relationships and one inactive relationship.</li>
+
+            <li>
+                Shared calendar, product and territory
+                dimensions across sales and returns.
+            </li>
+
+            <li>
+                Hierarchical product classification from
+                category to subcategory to individual product.
+            </li>
+
+            <li>
+                Dedicated measure table for organising
+                analytical calculations.
+            </li>
+        </ul>
+
+        <div class="insight">
+
+            <strong>Technical Value</strong>
+
+            <p>
+                The dimensional model supports consistent
+                filtering across financial, product, customer
+                and geographical analyses while separating
+                transactional data from descriptive attributes.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- DAX MEASURES -->
+
+    <section class="section">
+
+        <h2>10. DAX &amp; Analytical Calculations</h2>
+
+        <p>
+            The project contains 43 visible DAX measures,
+            including financial calculations, sales and
+            returns metrics, time intelligence, customer
+            analytics, target comparisons, pricing simulations
+            and supporting test measures.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Measure Category</th>
+                        <th>Count</th>
+                        <th>Example Measures</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Financial</td>
+                        <td>5</td>
+                        <td>
+                            Total Revenue, Total Cost,
+                            Total Profit, Average Retail Price
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Sales &amp; Orders</td>
+                        <td>8</td>
+                        <td>
+                            Total Orders, Quantity Sold,
+                            Weekend Orders, Bike Sales
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Returns</td>
+                        <td>7</td>
+                        <td>
+                            Total Returns, Quantity Returned,
+                            Return Rate, Bike Return Rate
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Time Intelligence</td>
+                        <td>7</td>
+                        <td>
+                            Previous Month Revenue, YTD Revenue,
+                            10-Day Rolling Revenue,
+                            90-Day Rolling Profit
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Target Performance</td>
+                        <td>6</td>
+                        <td>
+                            Revenue Target, Order Target,
+                            Profit Target, Target Gaps
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Customer Analytics</td>
+                        <td>5</td>
+                        <td>
+                            Total Customers,
+                            Average Revenue per Customer
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>What-if Analysis</td>
+                        <td>3</td>
+                        <td>
+                            Adjusted Price, Adjusted Revenue,
+                            Adjusted Profit
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Supporting &amp; Test Measures</td>
+                        <td>2</td>
+                        <td>Revenue calculation checks</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p>
+            These calculations support dynamic KPI reporting,
+            historical performance comparisons, rolling trends,
+            product-level target monitoring and scenario analysis.
+        </p>
+
+    </section>
+
+    <!-- BUSINESS VALUE -->
+
+    <section class="section">
+
+        <h2>11. Business Value &amp; Recommendations</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Business Area</th>
+                        <th>Decision-Support Opportunity</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Executive Reporting</td>
+                        <td>
+                            Consolidate financial and operational
+                            performance into a centralised
+                            reporting environment.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Revenue Growth</td>
+                        <td>
+                            Investigate revenue growth alongside
+                            declining order volume to understand
+                            pricing and product-mix effects.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Profitability</td>
+                        <td>
+                            Monitor the estimated 42.2% margin
+                            and investigate profitability
+                            across individual products.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Customer Strategy</td>
+                        <td>
+                            Develop targeted campaigns based
+                            on customer segments and
+                            purchasing behaviour.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Returns Management</td>
+                        <td>
+                            Investigate the Shorts subcategory
+                            and compare return rates relative
+                            to sales volume.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Inventory Planning</td>
+                        <td>
+                            Use category demand and regional
+                            performance to inform inventory
+                            allocation decisions.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Pricing Strategy</td>
+                        <td>
+                            Evaluate potential revenue and
+                            profit outcomes under different
+                            pricing assumptions.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p>
+            These recommendations represent potential business
+            applications of the analytical solution rather than
+            measured commercial outcomes.
+        </p>
+
+    </section>
+
+    <!-- DATA QUALITY -->
+
+    <section class="section">
+
+        <h2>12. Data Quality &amp; Further Improvements</h2>
+
+        <p>
+            Reliable business intelligence requires ongoing
+            validation of source data, model relationships
+            and analytical calculations.
+        </p>
+
+        <p>
+            Further improvements identified during the
+            documentation process include:
+        </p>
+
+        <ul>
+            <li>
+                Validate the previous-month returns calculation
+                and its percentage variance before using it
+                for business decisions.
+            </li>
+
+            <li>
+                Standardise currency formatting across
+                revenue, profit and target visuals.
+            </li>
+
+            <li>
+                Verify referential integrity following
+                customer data filtering.
+            </li>
+
+            <li>
+                Confirm calendar coverage for alternative
+                sales date fields.
+            </li>
+
+            <li>
+                Expand technical documentation with
+                individual DAX expressions and validation tests.
+            </li>
+        </ul>
+
+    </section>
+
+    <!-- SKILLS -->
+
+    <section class="section">
+
+        <h2>13. Technical Skills Demonstrated</h2>
+
+        <ul>
+            <li>Power BI report development and customisation.</li>
+
+            <li>Business KPI reporting and interpretation.</li>
+
+            <li>Multi-file data ingestion and ETL.</li>
+
+            <li>Power Query data cleaning and transformation.</li>
+
+            <li>Dimensional data modelling.</li>
+
+            <li>DAX calculations and time intelligence.</li>
+
+            <li>Customer segmentation and product analytics.</li>
+
+            <li>Target variance and profitability analysis.</li>
+
+            <li>What-if pricing and scenario analysis.</li>
+
+            <li>Business-focused data storytelling.</li>
+
+            <li>Technical documentation and data quality review.</li>
+        </ul>
+
+    </section>
+
+    <!-- ATTRIBUTION -->
+
+    <section class="section">
+
+        <h2>14. Project Attribution</h2>
+
+        <p>
+            This project was implemented as part of a guided
+            Power BI course on Udemy using the AdventureWorks
+            sample dataset.
+        </p>
+
+        <p>
+            The course provided the foundational reporting
+            framework and technical implementation guidance.
+            I independently customised the visual presentation,
+            colour scheme and developed this portfolio case study to
+            communicate the technical implementation,
+            business findings and decision-support opportunities.
+        </p>
+
+        <p>
+            All financial and operational figures presented
+            are derived from the fictional AdventureWorks
+            dataset and do not represent actual commercial
+            improvements delivered to a client.
+        </p>
+
+    </section>
+
+    <!-- GITHUB -->
+
+    <section class="section" style="text-align:center;">
+
+        <h2>Explore the Technical Documentation</h2>
+
+        <p>
+            Visit my GitHub repository for additional
+            project documentation, dashboard screenshots
+            and technical implementation details.
+        </p>
+
+        <a
+            href="https://github.com/rukies01/AdventureWorks-Sales-and-Customer-Analytics"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="button">
+
+            View GitHub Repository
+
+        </a>
+
+        <a href="index.html#projects" class="button">
+            Back to Portfolio
+        </a>
+
+    </section>
+
+</main>
+
+<footer>
+
+    <p>
+        &copy; 2026 Rukayyat Adelekan
+    </p>
+
+    <p>
+        Business Intelligence &amp; Data Analyst
+    </p>
+
+</footer>
+
+</body>
+</html>
